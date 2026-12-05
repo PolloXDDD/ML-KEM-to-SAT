@@ -1,0 +1,16 @@
+{
+  "params": {
+    "name": "Toy-MLKEM(n=4,k=2)",
+    "n": 4,
+    "k": 2,
+    "eta1": 2,
+    "eta2": 2,
+    "du": 10,
+    "dv": 4
+  },
+  "ek_hex": "518b11e79604b1e377c642a28bb4aeb9ed74133f063387e2cc1d09078ca736bada7d0539f09ffd689dd45089",
+  "ct_hex": "96e1867cdc210f4520a53548",
+  "_debug_dk_hex": "82006c81fc6302006c02f063518b11e79604b1e377c642a28bb4aeb9ed74133f063387e2cc1d09078ca736bada7d0539f09ffd689dd45089e706bbca7e3a42c2f7b39ec9e95c3199b812677653e11c2c7a1988ab6193d9447aaf99c7855226fe493738982951fbf95e9efad32e0df14260ec9c9c70d5953c",
+  "_debug_m_hex": "0b",
+  "_debug_K_hex": "0bbb50cd2d55d419ea32adbf1fd6574277b0d0182572bd97e73553b2e05bdd80"
+}

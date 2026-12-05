@@ -1,0 +1,8 @@
+# El codificador FIPS 203 -> DIMACS (fips203.py, cnf_builder.py, y los subcomandos
+# keygen / decap / decode de mlkem_sat.py) usa SOLO la libreria estandar de Python >= 3.10.
+#
+# python-sat solo se necesita para:
+#   - "mlkem_sat.py demo" cuando no tienes un binario externo (kissat / cadical) en PATH
+#   - la prueba de unicidad (--check-unique)
+#   - los scripts de test (test_cnf_builder.py, test_mlkem_sat.py)
+python-sat>=1.8
