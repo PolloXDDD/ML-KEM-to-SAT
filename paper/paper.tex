@@ -138,6 +138,31 @@ where the $r_i$ are distinct auxiliary choices. Although three witnesses are com
 
 The repository's reduced synthetic experiments report cases in which multiple randomness assignments correspond to the same target message. These observations are consistent with the proposition. They do not require universal uniqueness to establish the correctness of the encoded relation. In ML-KEM, the encapsulated value is key-establishment material rather than an application-layer plaintext; the example is an abstraction of target identifiability, not a claim of observed application-message decryption.
 
+\subsection{Instance-specific recovery despite global non-injectivity}
+A global collision does not imply ambiguity at every observation. Let $f:X\to Y$ be a finite map. Non-injectivity means that some distinct $x,x'$ satisfy $f(x)=f(x')$. It does not imply that every nonempty fiber $f^{-1}(p)$ has more than one element. More generally, for a target projection $g:X\to M$, recovery at a particular observation $p$ is unambiguous whenever
+\[
+ \bigl|\{g(x):f(x)=p\}\bigr|=1.
+\]
+This is an instance-specific property; collisions at other observations do not change it. The proof is immediate: any compatible input belongs to the same fiber, and all elements of that fiber have the same projected target.
+
+\paragraph{An explicit Alice--Bob--Eve example.}
+Consider the following artificial finite map, deliberately unrelated to any deployed encryption algorithm:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Original symbolic message & Public observation\\
+\midrule
+\texttt{YES} & A\\
+\texttt{NO} & A\\
+\texttt{HELLO} & B\\
+\bottomrule
+\end{tabular}
+\end{center}
+Alice sends Bob the message \texttt{HELLO} in this model. Eve observes B and knows the finite relation. Although the map has a collision at A, the fiber at B contains exactly \texttt{HELLO}. Consequently Eve identifies that explicit message. The collision at A is irrelevant to this particular instance.
+
+\paragraph{Concrete reported reduced ML-KEM experiment.}
+The supplied development log reports a synthetic encapsulation experiment at $n=8$, $k=1$ with original internal message byte \texttt{0xB9}. The reported recovered message was also \texttt{0xB9}; the shared key matched the planted reference key, and the reference encryption comparison returned true. The same log reports an UNSAT result for a distinct message and SAT for a distinct full randomness tuple. This is evidence of instance-specific target agreement, not global injectivity. The example concerns the internal encapsulation message of a reduced model, not the decryption of an application message or a full-size deployed ciphertext. These outcomes are reported in the development log; this subsection does not claim a new search or an independently checked UNSAT certificate.
+
 \section{Experimental evidence}
 \subsection{Reference implementation}
 The archived vector files contain 25 key-generation, 25 encapsulation and 10 decapsulation tests per standardized parameter set. The project reports byte-for-byte agreement on these 180 selected tests. The separate key-format validation groups are outside this reported count. Table~\ref{tab:kat} summarizes the reported coverage. These are known-answer test results, not a formal certification of the implementation.
