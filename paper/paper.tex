@@ -89,6 +89,17 @@ For the reverse direction, the primary-domain clauses ensure valid witness repre
 \paragraph{Scope.}
 This equivalence is to the bounded algebraic relation, not to the full seed-dependent FIPS 203 generation relation $T_p$. The source does not constrain every coefficient witness to arise from the prescribed pseudorandom sampling process, so the justified inclusion is $T_p\subseteq R_p$. The reverse inclusion is not established. The theorem also does not assert uniqueness of a target witness, and it does not replace implementation-level formal verification or establish computational tractability.
 
+\subsection{Encoder correctness at standardized dimensions}
+\begin{proposition}[Preservation of honest executions]
+For every supported standardized parameter set, namely ML-KEM-512, ML-KEM-768 and ML-KEM-1024, every honestly generated key or encapsulation instance admits a satisfying assignment of its corresponding algebraic CNF in the primary representation of its original witness, under the hypotheses of the projection theorem. Moreover, every satisfying assignment decodes to a witness satisfying the modeled algebraic relation.
+\end{proposition}
+\begin{proof}
+Let $w_0$ be the witness of an honest execution and let $p$ be the resulting public test data. By the definitions of the reference arithmetic and the declared coefficient domains, $R_p(w_0)$ holds. The forward direction of the projection theorem gives an auxiliary assignment $a_0$ with $\Phi_p(E(w_0),a_0)=1$. Conversely, the reverse direction of that theorem ensures that every satisfying assignment represents an admissible algebraic witness. Neither argument depends on choosing a reduced degree or rank: the arithmetic identities and the transform isomorphism apply at degree $256$ and ranks $2,3,4$. Therefore the stated correspondence holds for all three standardized parameter sets under the same construction hypotheses.
+\end{proof}
+This is a correctness statement for the encoder, rather than a statement about the running time of the solver. It separates preservation of the original witness by the encoding from uniqueness of that witness among all models.
+
+The repository test \texttt{test\_completeness\_all\_domains} checks the forward implication on 24 combinations of reduced degree, rank, mode and arithmetic domain by fixing the known original primary assignment and checking satisfiability. The separate \texttt{test\_end\_to\_end\_small} checks four reduced mode/domain combinations without fixing those primary variables. These are finite regression checks complementary to the proof; the theorem does not rely on extrapolating their solver timings.
+
 \section{Conditional complexity and target identification}
 The projection theorem is independent of the running time of a particular SAT solver. It applies to the standardized dimensions whenever the same arithmetic construction and its stated assumptions apply. Thus the absence of a completed search at standardized dimensions is not an objection to the mathematical representation theorem.
 
