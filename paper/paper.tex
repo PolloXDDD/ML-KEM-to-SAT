@@ -60,7 +60,17 @@ For the ring $R_q=\mathbb Z_q[X]/(X^n+1)$ with the supported powers of two and $
 For compression, the tabulation routine defines the bucket $B_d(c)=\{x\in\{0,\ldots,q-1\}:\operatorname{Compress}_d(x)=c\}$. Representing this finite set by its contiguous integer intervals preserves membership exactly, including buckets that split at the modular boundary.
 
 \subsection{Projection theorem}
-Let $R_p(w)$ denote the bounded-coefficient algebraic relation specified by the repository for valid fixed public data $p$, and $E(w)$ the primary-bit representation of its witness. Let $\Phi_p$ be the formula emitted by either supported arithmetic representation (not a statistics-only run).
+For valid fixed public data $p$, distinguish the two algebraic relations documented in the source. In the key relation, the witness is a pair of bounded polynomial vectors $(s,e)$ and the condition is
+\[
+ R_{\rm key}(s,e):\quad As+e=t \quad\text{in }R_q^k.
+\]
+In the encapsulation relation, the witness is $(m,y,e_1,e_2)$ in the declared coefficient domains, and the conditions are
+\begin{align*}
+ R_{\rm enc}(m,y,e_1,e_2):\quad
+ \operatorname{Compress}_{d_u}(A^{\mathsf T}y+e_1)&=c_1,\\
+ \operatorname{Compress}_{d_v}(t^{\mathsf T}y+e_2+\mu(m))&=c_2,
+\end{align*}
+where compression is coefficientwise and $\mu$ is the reference message embedding. Let $R_p(w)$ denote the applicable relation, including its declared witness domains, and $E(w)$ its primary-bit representation. Let $\Phi_p$ be the formula emitted by either supported arithmetic representation (not a statistics-only run).
 \begin{proposition}[Projection equivalence]
 For each witness in the declared domain,
 \[
