@@ -33,9 +33,50 @@ For a finite acyclic Boolean circuit, a conjunction of exact gate definitions to
 \begin{proof}
 For any accepting input, evaluate the gates in a topological order. The resulting auxiliary assignment satisfies every gate definition and the output assertion. Conversely, every satisfying assignment obeys each exact gate definition. Induction along the same order implies that every assigned gate value equals its circuit evaluation; hence the asserted output is the actual accepting output. This proves both directions.
 \end{proof}
-This proposition is a general statement about definitional encodings, not a proof that every implementation in the repository realizes its intended circuit. Unit tests and archived assignments provide empirical evidence; an implementation-level proof would require a separate verification of its arithmetic and serialization components.
+This proposition is a general statement about definitional encodings, not a proof that every implementation in the repository realizes its intended circuit. Unit tests and archived assignments provide empirical evidence; the following section proves the algebraic construction and distinguishes it from a formal verification of the entire implementation.
 
 Let $T$ denote the full deterministic reference relation and $R$ a relaxation, with $T\subseteq R$. A witness for $T$ is also a witness for $R$, but the converse does not follow. Even a unique auxiliary-inclusive assignment in a particular experiment would not establish uniqueness of all standardized inputs. Conversely, multiple auxiliary or randomness assignments may correspond to the same observed target value.
+\section{Mathematical equivalence of the encoded relation}
+\label{sec:equivalence}
+We now establish the correspondence for the algebraic model rather than merely invoking the general existence of a SAT reduction. The argument concerns the coefficient and NTT branches in the supplied version of \texttt{mlkem\_sat.py}, and the arithmetic primitives they actually call in \texttt{cnf\_builder.py}. It is a mathematical proof of the construction under its documented input assumptions, not a machine-checked proof of the entire Python program.
+
+\subsection{Integer arithmetic and canonical residues}
+Write $[z]_q$ for the unique residue of an integer $z$ in $\{0,\ldots,q-1\}$. For a bit vector $b$ in least-significant-bit order, let $V(b)=\sum_i2^i b_i$. The centered representation $x=V(b)-\eta$, with $V(b)\leq2\eta$, is bijective onto the integer interval $[-\eta,\eta]$.
+
+\begin{proposition}[Exact arithmetic constraints]
+For a fixed assignment of its input bits, the weighted-sum, equality, comparator and modular-interval constructions admit an extension to their auxiliary variables if and only if the corresponding integer constraints hold.
+\end{proposition}
+\begin{proof}
+The exact gate clauses impose their truth tables. In the full-adder construction the outputs $s,c$ obey $a+b+d=s+2c$. Thus replacing three bits of weight $2^j$ by the sum bit of weight $2^j$ and the carry of weight $2^{j+1}$ preserves the represented integer. The half-adder has the same invariant for two inputs. Expansion of each nonnegative weight into binary columns, followed by these replacements and the final carry propagation, therefore preserves the exact integer sum. No truncation is required. Conversely, evaluation of the gates yields an extension for every input. The equality constraints compare all positions after zero padding, so their satisfaction is equivalent to integer equality.
+
+For the comparison with a constant $C$, after processing the first $i$ bits the comparator represents the inequality between the two low-$i$-bit integers. On adjoining the next higher bit, equal higher bits preserve the previous comparison and unequal higher bits determine it. Induction from the empty vector proves the comparison invariant for the entire vector. Negating the strict-complement comparison gives the corresponding lower-bound test.
+
+The modular construction uses a nonnegative integer $S$ congruent to the required expression after normalizing its weights and constant terms. Its equality and interval constraints assert that $S=r+q h$, with $h$ a nonnegative integer and $r$ in the specified subset of $\{0,\ldots,q-1\}$. By Euclidean division, for every input $S$ the pair $(r,h)$ is unique, with $r=[S]_q$ and $h=\lfloor S/q\rfloor$. The bound on the sum of the weights bounds $S$ and therefore provides sufficient quotient bits. Consequently the constraints have an extension precisely when the canonical residue belongs to the specified subset. The singleton and zero-sum branches are the corresponding special cases.
+\end{proof}
+
+\subsection{Polynomial and transform representations}
+For the ring $R_q=\mathbb Z_q[X]/(X^n+1)$ with the supported powers of two and $q=3329$, addition and multiplication by a fixed polynomial are linear maps over $\mathbb Z_q$. Coefficient evaluation therefore consists of finite modular linear equalities. The implementation's transform representation gives the same ring operations: its $n/2$ distinct values $\gamma_i$ are the roots of $Y^{n/2}+1$, so $X^n+1=\prod_i(X^2-\gamma_i)$. These factors are pairwise coprime. The Chinese remainder theorem identifies the ring with the product of the quadratic quotient rings. The forward transform evaluates the even and odd coefficient polynomials at these roots, and the inverse transform is their inverse interpolation. In particular, the transform is a bijection preserving addition and multiplication. Changing between the two representations therefore does not change the underlying relation.
+
+For compression, the tabulation routine defines the bucket $B_d(c)=\{x\in\{0,\ldots,q-1\}:\operatorname{Compress}_d(x)=c\}$. Representing this finite set by its contiguous integer intervals preserves membership exactly, including buckets that split at the modular boundary.
+
+\subsection{Projection theorem}
+Let $R_p(w)$ denote the bounded-coefficient algebraic relation specified by the repository for valid fixed public data $p$, and $E(w)$ the primary-bit representation of its witness. Let $\Phi_p$ be the formula emitted by either supported arithmetic representation (not a statistics-only run).
+\begin{proposition}[Projection equivalence]
+For each witness in the declared domain,
+\[
+ R_p(w)\quad\Longleftrightarrow\quad
+ \exists a\;\Phi_p(E(w),a).
+\]
+\end{proposition}
+\begin{proof}
+For the forward direction, choose the unique primary representation of each witness component. Evaluate the polynomial operations in the chosen representation. Each modular equality and compression-bucket membership required by $R_p$ then holds. The preceding proposition supplies auxiliary assignments for each arithmetic block; shared intermediate residues agree because they are canonical. The conjunction is consequently satisfiable.
+
+For the reverse direction, the primary-domain clauses ensure valid witness representations. Each arithmetic block enforces its stated equality or membership by the preceding proposition. The ring isomorphism ensures that the transform-domain equalities have exactly the same meaning as coefficient-domain equalities. Bucket membership enforces the corresponding compression result. Reading all the constraints together yields $R_p(w)$. This proves both directions.
+\end{proof}
+
+\paragraph{Scope.}
+This equivalence is to the bounded algebraic relation, not to the full seed-dependent FIPS 203 generation relation $T_p$. The source does not constrain every coefficient witness to arise from the prescribed pseudorandom sampling process, so the justified inclusion is $T_p\subseteq R_p$. The reverse inclusion is not established. The theorem also does not assert uniqueness of a target witness, and it does not replace implementation-level formal verification or establish computational tractability.
+
 \section{Experimental evidence}
 \subsection{Reference implementation}
 The archived vector files contain 25 key-generation, 25 encapsulation and 10 decapsulation tests per standardized parameter set. The project reports byte-for-byte agreement on these 180 selected tests. The separate key-format validation groups are outside this reported count. Table~\ref{tab:kat} summarizes the reported coverage. These are known-answer test results, not a formal certification of the implementation.
