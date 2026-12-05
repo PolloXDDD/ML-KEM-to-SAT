@@ -1,0 +1,87 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{proposition}{Proposition}
+\title{Boolean Satisfiability Models of ML-KEM:\\ An Experimental Study of Reduced Instances and Encoding Size}
+\author{PolloXDDD\\\small Repository-based technical report}
+\date{5 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We document an experimental Boolean satisfiability (SAT) modeling project associated with the module-lattice-based key-encapsulation mechanism (ML-KEM) standardized in FIPS 203. The project combines a Python reference implementation, Boolean arithmetic, DIMACS representations, and tests on synthetic reduced-parameter instances. The accompanying repository reports agreement with 180 known-answer vectors covering the three standardized parameter sets. An audit of four archived reduced-instance CNFs confirms that their supplied assignments satisfy all 79,354 clauses. Reported solver experiments demonstrate recovery of the planted values in selected reduced instances, while larger reduced experiments exceed a 120-second time limit. We distinguish satisfiability of an algebraic relation from equivalence to the complete standardized algorithm, and encoding size from computational security. No full-parameter secret recovery or general uniqueness theorem is established.
+\end{abstract}
+\noindent\textbf{Keywords:} ML-KEM, FIPS 203, SAT, DIMACS, experimental validation, Boolean circuits.
+\section{Introduction}
+The National Institute of Standards and Technology standardized ML-KEM in FIPS 203 in August 2024 \cite{fips}. The standard specifies three parameter sets, ML-KEM-512, ML-KEM-768 and ML-KEM-1024. A key-encapsulation mechanism establishes shared keying material; it is not itself a general-purpose message-encryption interface. Boolean satisfiability provides a general language for expressing finite computational relations. This makes it useful for studying correctness, the size of representations, and the difficulty of selected synthetic instances.
+
+This report describes the evidence associated with the ML-KEM-to-SAT repository \cite{repo}. It separates reference-algorithm conformance, formula-level validity, synthetic-instance outcomes and the interpretation of those outcomes. The experimental contribution is a set of concrete artifacts rather than a claim of a new complexity-class separation or equivalence.
+\section{Model and implementation overview}
+ML-KEM uses polynomial arithmetic over a finite modular ring, bounded sampling, transforms and compression. The repository includes a reference implementation of these operations, an arithmetic-to-CNF library, and a separate experimental modeling layer. The library uses definitional Boolean constraints and arithmetic circuits. The experiment distinguishes the coefficient and transform representations and includes a DIMACS serialization layer. Reduced instances retain the modulus $q=3329$ but use much smaller polynomial degrees and module ranks. These are research models rather than standardized parameter sets.
+
+An essential distinction is that the experimental algebraic relation admits bounded coefficient witnesses without imposing every dependency of the original pseudorandom generation. Consequently, it should be described as a relaxation of the corresponding deterministic generation relation. The implementation also checks selected outcomes against reference computations. These checks are conceptually separate from satisfiability of the encoded relation.
+\section{Correctness framework}
+Let $R(p,w)$ denote a Boolean relation on fixed public test data $p$ and a witness $w$, and let $F_p(w,a)$ denote a CNF representation with auxiliary variables $a$. A correct encoding of $R$ requires the projection identity
+\begin{equation}
+ R(p,w)=1\quad\Longleftrightarrow\quad\exists a\; F_p(w,a)=1.
+\end{equation}
+This expresses both soundness and completeness relative to the stated relation.
+\begin{proposition}
+For a finite acyclic Boolean circuit, a conjunction of exact gate definitions together with an asserted output is a projection-correct CNF representation of that circuit's accepting inputs.
+\end{proposition}
+\begin{proof}
+For any accepting input, evaluate the gates in a topological order. The resulting auxiliary assignment satisfies every gate definition and the output assertion. Conversely, every satisfying assignment obeys each exact gate definition. Induction along the same order implies that every assigned gate value equals its circuit evaluation; hence the asserted output is the actual accepting output. This proves both directions.
+\end{proof}
+This proposition is a general statement about definitional encodings, not a proof that every implementation in the repository realizes its intended circuit. Unit tests and archived assignments provide empirical evidence; an implementation-level proof would require a separate verification of its arithmetic and serialization components.
+
+Let $T$ denote the full deterministic reference relation and $R$ a relaxation, with $T\subseteq R$. A witness for $T$ is also a witness for $R$, but the converse does not follow. Even a unique auxiliary-inclusive assignment in a particular experiment would not establish uniqueness of all standardized inputs. Conversely, multiple auxiliary or randomness assignments may correspond to the same observed target value.
+\section{Experimental evidence}
+\subsection{Reference implementation}
+The archived vector files contain 25 key-generation, 25 encapsulation and 10 decapsulation tests per standardized parameter set. The project reports byte-for-byte agreement on these 180 selected tests. The separate key-format validation groups are outside this reported count. Table~\ref{tab:kat} summarizes the reported coverage. These are known-answer test results, not a formal certification of the implementation.
+\begin{table}[ht]
+\centering
+\caption{Reported reference test coverage (ACVP data).}
+\label{tab:kat}
+\begin{tabular}{lrrrr}\toprule
+Parameter set & Key generation & Encapsulation & Decapsulation & Total\\\midrule
+ML-KEM-512 &25&25&10&60\\
+ML-KEM-768 &25&25&10&60\\
+ML-KEM-1024 &25&25&10&60\\\midrule
+Total &75&75&30&180\\\bottomrule
+\end{tabular}
+\end{table}
+\subsection{Archived reduced instances}
+Four formula/model pairs are present in the supplied project archive. We independently parsed the DIMACS headers and evaluated each clause under the corresponding archived assignment, without conducting a new search for secrets. Every declared variable was assigned and every declared clause was satisfied. The final archive counts, rather than those in intermediate development logs, are used in Table~\ref{tab:cnf}.
+\begin{table}[ht]
+\centering
+\caption{Directly checked archived synthetic CNF artifacts.}
+\label{tab:cnf}
+\begin{tabular}{llrrr}\toprule
+$(n,k)$ & Experiment & Variables & Clauses & Satisfied\\\midrule
+$(4,2)$ & Key relation &3,414&13,483&13,483\\
+$(4,2)$ & Encapsulation relation &6,106&23,199&23,199\\
+$(8,1)$ & Key relation &3,132&12,362&12,362\\
+$(8,1)$ & Encapsulation relation &7,985&30,310&30,310\\\midrule
+Total & &20,637&79,354&79,354\\\bottomrule
+\end{tabular}
+\end{table}
+A satisfying assignment establishes SAT for its particular formula. It does not by itself establish a semantic correspondence with the original reference computation. The project separately reports exact planted-value agreement for selected experiments and second-solution tests for selected targets. The archived assignments are not UNSAT certificates, so the reported uniqueness outcomes are not independently certified here.
+\subsection{Reported runtime and representation scale}
+The repository reports Kissat 4.0.2 runtimes of approximately 6.4 and 10.3 seconds for the two $(8,1)$ experiments. At $(16,1)$, both experimental modes reportedly exceed a 120-second cutoff. These are individual reported observations on a sandbox machine; detailed hardware metadata and repeated-trial distributions are unavailable. The $(8,1)$ encapsulation formula in the final archive has a slightly different count from the intermediate timing log, so the times must not be interpreted as fresh measurements of the final archived file.
+
+At standardized dimensions, the repository reports formula sizes in the tens to hundreds of millions of clauses. Most large-instance storage figures are estimates rather than measurements of materialized files. These observations establish that generating or counting a finite representation and solving it are substantially different experimental tasks. The repository does not report a successful full-parameter search. No asymptotic running-time lower bound or security-level estimate follows from the limited timing data.
+\section{Limitations and interpretation}
+The evidence supports three separate conclusions. First, the reported reference tests cover the principal internal operations on the supplied known-answer vectors. Second, the archived synthetic formulas have valid satisfying assignments. Third, the reported reduced experiments provide useful empirical observations about the modeled relations. None of these results alone proves equivalence of every algebraic witness to a valid FIPS 203 execution.
+
+In particular, ML-KEM's complete decapsulation key contains independent rejection-related material not determined by the public encapsulation key. Accordingly, a claim about a planted polynomial witness should not be interpreted as recovery of an entire original decapsulation key. In the encapsulation experiments, agreement with a planted test value and agreement with a deterministic reference computation must also be treated separately. A finite set of successful tests does not imply universal soundness, completeness or uniqueness. A timeout is neither UNSAT nor proof of an exponential time bound.
+\section{Conclusion}
+This study records a working experimental framework for representing and testing reduced ML-KEM-related algebraic relations using Boolean satisfiability. Its strongest independently checked evidence is the validity of four archived models, together satisfying 79,354 clauses. The reported conformance and reduced-instance experiments complement this evidence. The appropriate next scientific milestones are implementation-level verification, precise specification of the relation being encoded, and controlled reporting of experimental uncertainty. The present results neither establish a break of standardized ML-KEM nor a general solution to SAT.
+\section*{Data and code availability}
+Project source, test data and experimental artifacts are maintained at \url{https://github.com/PolloXDDD/ML-KEM-to-SAT}. The report uses the supplied project archive and the repository README as its experimental sources. The four archived formula checks were performed separately for this report. No new inverse search or full-parameter experiment was performed.
+\begin{thebibliography}{9}
+\bibitem{fips} National Institute of Standards and Technology. \emph{Module-Lattice-Based Key-Encapsulation Mechanism Standard}. FIPS 203, August 2024. \url{https://doi.org/10.6028/NIST.FIPS.203}.
+\bibitem{acvp} National Institute of Standards and Technology. \emph{Automated Cryptographic Validation Protocol: ML-KEM JSON Specification}. \url{https://pages.nist.gov/ACVP/draft-celi-acvp-ml-kem.html}.
+\bibitem{repo} PolloXDDD. \emph{ML-KEM-to-SAT}. GitHub repository and supplied project archive, accessed 5 December 2026. \url{https://github.com/PolloXDDD/ML-KEM-to-SAT}.
+\end{thebibliography}
+\end{document}
