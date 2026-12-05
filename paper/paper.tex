@@ -10,7 +10,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-The primary motivation of this work is to study the conditional security implications of a practically efficient Boolean satisfiability (SAT) algorithm for the module-lattice-based key-encapsulation mechanism (ML-KEM), standardized in FIPS 203. The hypothesis $\mathrm{P}=\mathrm{NP}$ would imply polynomial-time algorithms for polynomially bounded, efficiently verifiable search relations; whether such algorithms would be practical is a separate question. We study SAT representations of ML-KEM-related algebraic relations, prove their projection correspondence under the stated arithmetic assumptions, and report representation sizes at standardized dimensions. Conventional conflict-driven clause-learning (CDCL) solvers are used as experimental validation tools rather than as the proposed basis for practical full-parameter cryptanalysis. The repository reports agreement with 180 known-answer vectors across the three standardized parameter sets. Four archived reduced-instance CNFs have independently checked satisfying assignments covering 79,354 clauses. The results distinguish exact representation of the bounded algebraic model, conditional implications of efficient SAT search, and the stronger requirement of recovering a particular original secret from public information.
+The primary motivation of this work is to study the conditional security implications of a practically efficient Boolean satisfiability (SAT) algorithm for the module-lattice-based key-encapsulation mechanism (ML-KEM), standardized in FIPS 203. The hypothesis $\mathrm{P}=\mathrm{NP}$ would imply polynomial-time algorithms for polynomially bounded, efficiently verifiable search relations; whether such algorithms would be practical is a separate question. We study SAT representations of ML-KEM-related algebraic relations, prove their projection correspondence under the stated arithmetic assumptions, and report representation sizes at standardized dimensions. Conventional conflict-driven clause-learning (CDCL) solvers are used as experimental validation tools rather than as the proposed basis for practical full-parameter cryptanalysis. The repository reports agreement with 180 known-answer vectors across the three standardized parameter sets. Four archived reduced-instance CNFs have independently checked satisfying assignments covering 79,354 clauses. The results distinguish exact representation of the bounded algebraic model, conditional implications of efficient SAT search, and the distinction between compatible witnesses and original target identification. Non-uniqueness of complete assignments does not preclude agreement on the target value.
 \end{abstract}
 \noindent\textbf{Keywords:} ML-KEM, FIPS 203, SAT, DIMACS, experimental validation, Boolean circuits.
 \section{Introduction}
@@ -111,6 +111,32 @@ The first statement is the standard consequence $\mathrm{FP}=\mathrm{FNP}$ of $\
 \end{proof}
 
 This separates computational difficulty from mathematical identifiability. An efficient algorithm for exact cryptographic inversion relations would have profound implications for computational security, including lattice-based public-key cryptography. An efficient algorithm for a relaxation, however, establishes only what its witnesses certify. No assumption about $\mathrm{P}$ versus $\mathrm{NP}$ can make an independently sampled value determined by observations with which it is statistically independent. Nor does the class equality alone guarantee small constants or usable running times. Consequently the security implications are conditional, not claims of an observed full-parameter compromise.
+
+\subsection{Recovery, compatibility, and non-unique witnesses}
+Uniqueness of a complete SAT assignment is not a necessary condition for the usefulness of a satisfiability representation. For a fixed observation $p$, define
+\[
+ W_p=\{w:\exists a\;\Phi_p(E(w),a)\},
+ \qquad M_p=\{g(w):w\in W_p\},
+\]
+where $g$ denotes the target component of a witness. The projection theorem identifies $W_p$ with the witnesses of the encoded algebraic relation.
+
+\begin{proposition}[Target agreement without witness uniqueness]
+Suppose an honestly generated witness $w_0$ belongs to $W_p$. If $M_p=\{m_0\}$, every satisfying assignment represents the original target $m_0=g(w_0)$, regardless of the cardinality of $W_p$.
+\end{proposition}
+\begin{proof}
+Every satisfying assignment projects to some $w\in W_p$. By the definition of $M_p$, its target belongs to $M_p$ and hence equals $m_0$. Since $w_0\in W_p$, its target also equals $m_0$. No uniqueness of the remaining witness components is required.
+\end{proof}
+
+If $|M_p|>1$, a satisfying assignment still provides a compatible candidate, and it may coincide with the original target. Compatibility alone, however, cannot certify that coincidence. This distinction is relevant to inversion problems generally: finding a preimage of a many-to-one function is a valid inversion result even when it does not identify the particular input originally used.
+
+\paragraph{Illustrative Alice--Bob--Eve scenario.}
+Consider a deliberately artificial finite relation, not a deployed encryption scheme. Alice and Bob share a hidden symbolic message, and Eve observes a public label $p$. Suppose the compatible witnesses are
+\[
+ W_p=\{(m_0,r_1),(m_0,r_2),(m_0,r_3)\},
+\]
+where the $r_i$ are distinct auxiliary choices. Although three witnesses are compatible with the observation, Eve's information determines the same symbolic message in every case. In contrast, if another witness $(m_1,r_4)$ with $m_1\ne m_0$ is compatible, the observation alone does not distinguish the two messages. The example illustrates the difference between witness recovery and original-message identification in a standard adversarial setting, without assuming an operational method for attacking a deployed system.
+
+The repository's reduced synthetic experiments report cases in which multiple randomness assignments correspond to the same target message. These observations are consistent with the proposition. They do not require universal uniqueness to establish the correctness of the encoded relation. In ML-KEM, the encapsulated value is key-establishment material rather than an application-layer plaintext; the example is an abstraction of target identifiability, not a claim of observed application-message decryption.
 
 \section{Experimental evidence}
 \subsection{Reference implementation}
