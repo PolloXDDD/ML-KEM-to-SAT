@@ -74,6 +74,22 @@ The reduced synthetic experiments report examples of target agreement despite mu
 
 The primary research motivation remains the hypothetical availability of a practical SAT algorithm; existing CDCL solvers are experimental validation tools.
 
+### Instance-specific recovery despite global non-injectivity
+
+Global non-injectivity does not imply that every observation has multiple possible original messages. A single observation can have a unique compatible target even if other observations admit collisions.
+
+**Explicit Alice–Bob–Eve example (artificial finite relation):**
+
+| Message | Public observation |
+|---|---|
+| YES | A |
+| NO | A |
+| HELLO | B |
+
+Alice sends Bob **HELLO** in this illustrative model. Eve observes B and knows the relation. The only compatible message at B is HELLO, even though YES and NO collide at A. Thus the absence of universal uniqueness does not prevent recovery in this particular instance.
+
+The supplied development log also reports a reduced ML-KEM experiment (n=8, k=1) in which the original internal message byte was **0xB9** and the recovered byte was **0xB9**. The shared key matched the reference value, and the reported second-message test returned UNSAT, despite multiple compatible randomness tuples. These are reported synthetic experimental results, not a full-parameter or application-layer decryption claim.
+
 ## 4. Representation sizes at standardized dimensions
 
 The original experimental report records the following counts for NIST ACVP test data. These are reported encoding counts, not successful full-parameter searches.
