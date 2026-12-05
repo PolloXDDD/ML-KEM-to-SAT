@@ -52,6 +52,28 @@ The bounded-coefficient model is a relaxation of the full seed-dependent relatio
 
 The projection argument is independent of whether a CDCL solver can efficiently find an assignment.
 
+### Why a SAT witness need not be unique
+
+A correct SAT encoding does not require the underlying function to be injective. Different satisfying assignments can describe the same target message while differing in randomness or auxiliary values.
+
+Let W(p) be the set of compatible witnesses for an observation p, and let M(p) be the set of their target values. If M(p) contains exactly one value, every satisfying assignment identifies that value, even when W(p) contains many witnesses. If M(p) contains several values, a satisfying assignment gives a compatible candidate but does not by itself establish that the candidate is the original.
+
+This is also the distinction between finding a preimage of a many-to-one function and identifying its original input.
+
+**Alice, Bob and Eve (illustrative synthetic example).** Alice and Bob share a hidden symbolic message. Eve observes a public label p. In an artificial finite model, three different witnesses may be compatible with p:
+
+| Compatible witness | Target message |
+|---|---|
+| (m0, r1) | m0 |
+| (m0, r2) | m0 |
+| (m0, r3) | m0 |
+
+Every witness identifies the same message m0, despite the lack of a unique complete assignment. If another compatible witness has a distinct message m1, the observation alone cannot distinguish m0 from m1.
+
+The reduced synthetic experiments report examples of target agreement despite multiple randomness assignments. Universal uniqueness is therefore not a prerequisite for encoding correctness. The example is conceptual, not a procedure for attacking a deployed system. In ML-KEM the encapsulated value concerns key establishment, rather than an application-layer plaintext.
+
+The primary research motivation remains the hypothetical availability of a practical SAT algorithm; existing CDCL solvers are experimental validation tools.
+
 ## 4. Representation sizes at standardized dimensions
 
 The original experimental report records the following counts for NIST ACVP test data. These are reported encoding counts, not successful full-parameter searches.
